@@ -1,0 +1,50 @@
+# =============================================================================
+# QLoRA Configuration for LLaMA-style Models
+# =============================================================================
+# Demonstrates 4-bit quantized LoRA fine-tuning for larger models.
+
+base_model: "meta-llama/Llama-2-7b-hf"
+
+dataset_name: "timdettmers/openassistant-guanaco"
+text_column: "text"
+
+lora:
+  r: 64
+  alpha: 16
+  dropout: 0.1
+  bias: "none"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  use_dora: false
+
+quantization:
+  enabled: true
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "bfloat16"
+
+training:
+  num_epochs: 1
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_steps: 100
+  max_seq_length: 512
+  fp16: false
+  bf16: true
+  logging_steps: 10
+  save_steps: 500
+  save_total_limit: 2
+  eval_strategy: "steps"
+  eval_steps: 500
+
+output_dir: "./outputs/qlora-llama2"

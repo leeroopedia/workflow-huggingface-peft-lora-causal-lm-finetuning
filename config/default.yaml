@@ -1,0 +1,50 @@
+# =============================================================================
+# Default Configuration for LoRA Causal LM Fine-Tuning
+# =============================================================================
+
+# Base model to fine-tune (Hugging Face model ID or local path)
+base_model: "facebook/opt-350m"
+
+# Dataset (Hugging Face dataset ID or local path)
+dataset_name: "timdettmers/openassistant-guanaco"
+text_column: "text"
+
+# LoRA adapter configuration
+lora:
+  r: 16                    # Rank of the low-rank matrices
+  alpha: 32                # Scaling factor (effective scale = alpha / r)
+  dropout: 0.05            # Dropout probability for LoRA layers
+  bias: "none"             # Bias training: "none", "all", or "lora_only"
+  target_modules:          # Model modules to apply LoRA to
+    - "q_proj"
+    - "v_proj"
+  use_dora: false          # Use Weight-Decomposed LoRA (DoRA)
+
+# Quantization (set enabled: true for QLoRA)
+quantization:
+  enabled: false
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  bnb_4bit_compute_dtype: "bfloat16"    # "float16" or "bfloat16"
+
+# Training hyperparameters
+training:
+  num_epochs: 1
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 3.0e-4
+  weight_decay: 0.01
+  warmup_steps: 100
+  max_seq_length: 512
+  fp16: false
+  bf16: true
+  logging_steps: 10
+  save_steps: 200
+  save_total_limit: 2
+  eval_strategy: "steps"
+  eval_steps: 200
+
+# Output
+output_dir: "./outputs"
